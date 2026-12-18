@@ -93,3 +93,11 @@ dl div {display:block}
 dt {margin-bottom:4px}
 .category details[open] {padding:8px 12px}
 }
+.topic-row {display:flex;width:65%;align-items:stretch;gap:4px}
+.branch .topic-row a {flex:1;width:auto;align-content:center;padding:8px 10px}
+.topic-row button {font-size:13px;color:var(--sage-dark);background:#e1ece3;min-width:70px;padding:6px;border-radius:10px;border-color:transparent;font-weight:600}
+.topic-row button:hover {background:var(--sage-dark);color:white}
+dt small {display:block;font-weight:400;color:var(--sage-dark);font-size:.8rem;margin-top:4px}
+dl div[hidden]{display:none}
+@media(max-width:1000px){.topic-row{width:69%}}
+@media(max-width:550px){.topic-row{width:100%;margin-top:7px}.branch .topic-row a{margin:0}}

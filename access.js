@@ -34,18 +34,25 @@ function start(key) {
   const search=$('#search');
   const topics=[...document.querySelectorAll('.category details')];
   function filter() {
-    const q=search.value.trim().toLowerCase();
+    const q=search.value.trim().toLowerCase().replace(/h-cc/g,'hot cc');
     const words=q.split(/\s+/);
     let count=0;
     for(const item of topics){
-      const text=(item.parentNode.querySelector('h3').textContent+' '+item.textContent).toLowerCase();
-      item.hidden=!words.every(word=>text.includes(word));
-      if(!item.hidden)count++;
-      item.open=!!q && !item.hidden;
+      const rows=[...item.querySelectorAll('dl>div')];
+      const area=item.querySelector('summary').textContent.toLowerCase();
+      let found=0;
+      for(const row of rows){
+        const text=area+' '+row.textContent.toLowerCase();
+        row.hidden=!words.every(w=>text.includes(w));
+        if(!row.hidden)found++;
+      }
+      count+=found;
+      item.hidden=!found;
+      item.open=!!q && !!found;
     }
     for (const group of document.querySelectorAll('.category')) group.hidden=!group.querySelector('details:not([hidden])');
     $('.map').hidden=$('.meta').hidden=!!q;
-    $('#hits').textContent=q?(count?count+' matching topics':'No topics found. Try a shorter phrase.'):'';
+    $('#hits').textContent=q?(count?count+(count===1?' matching feature':' matching features'):'No features found. Try a shorter phrase.'):'';
     $('#directory').hidden=!!q && !count;
   }
   search.addEventListener('input',filter);
@@ -59,7 +66,19 @@ function start(key) {
     item.querySelector('summary').focus({preventScroll:true});
     item.scrollIntoView();
   }
-  for(const a of document.querySelectorAll('.branch a'))a.onclick=()=>go(a.hash);
+  for(const a of document.querySelectorAll('.branch a')){
+    a.onclick=()=>go(a.hash);
+    const trigger=document.createElement('button');
+    trigger.type='button';
+    trigger.textContent=a.querySelector('span').textContent;
+    a.querySelector('span').remove();
+    trigger.setAttribute('aria-label','Watch '+a.textContent);
+    const block=document.createElement('div');
+    block.className='topic-row';
+    a.replaceWith(block);
+    block.append(a,trigger);
+    trigger.onclick=()=>document.querySelector(a.hash+' [data-title]').click();
+  }
   for(const a of document.querySelectorAll('.back-link'))a.onclick=()=>{search.value='';filter();};
   go(location.hash);
   if(!location.hash) { const title = $("#main h1"); title.tabIndex=-1; title.focus({preventScroll:true}); }
@@ -119,7 +138,7 @@ function draw() {
     const side = Number(!narrow && i < 3);
     const title = branch.querySelector('h2');
     if (!narrow) connect(point(map.querySelector('.hub'),1-side),point(title,side));
-    branch.querySelectorAll('a').forEach(link => connect(point(title,1-side),point(link,side)));
+    branch.querySelectorAll('.topic-row').forEach(link => connect(point(title,1-side),point(link,side)));
   });
 }
 const observer=new ResizeObserver(draw);observer.observe(map);return ()=>{observer.disconnect();if(url)URL.revokeObjectURL(url);};
